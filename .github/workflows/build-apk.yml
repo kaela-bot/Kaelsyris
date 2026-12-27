@@ -31,6 +31,14 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           chmod +x "$GRADLEW"
 
+      - name: Restore metroproto submodule
+        run: |
+          METROPROTO="$PROJECT_DIR/metroproto"
+          rm -rf "$METROPROTO"
+          git clone --filter=blob:none https://github.com/MetrolistGroup/metroproto.git "$METROPROTO"
+          git -C "$METROPROTO" checkout --detach c65557e90e90c23e62101e69bbdc98af9f6c7ce5
+          test -n "$(find "$METROPROTO" -type f -name '*.proto' -print -quit)"
+
       - name: Restore libopus submodule
         run: |
           LIBOPUS="$PROJECT_DIR/opusDecoder/src/main/jni/libopus"
