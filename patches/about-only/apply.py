@@ -1,6 +1,9 @@
 from pathlib import Path
+import sys
 
-root = Path(__file__).resolve().parents[2]
+if len(sys.argv) != 2:
+    raise SystemExit('Usage: apply.py <android-project-root>')
+root = Path(sys.argv[1]).resolve()
 
 def replace_once(path: Path, old: str, new: str) -> None:
     source = path.read_text()
