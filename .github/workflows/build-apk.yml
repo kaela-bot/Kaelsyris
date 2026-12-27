@@ -47,6 +47,18 @@ jobs:
           git -C "$LIBOPUS" checkout --detach a8b2545eec71e0f53ecead2d583e7b6baa42684d
           test -f "$LIBOPUS/CMakeLists.txt"
 
+      - name: Upload extracted Android source for feature integration
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kaelsyris-Android-Source
+          path: |
+            ${{ env.PROJECT_DIR }}
+            !${{ env.PROJECT_DIR }}/.git
+            !${{ env.PROJECT_DIR }}/**/build
+            !${{ env.PROJECT_DIR }}/.gradle
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
