@@ -73,4 +73,26 @@ replace_once(
     '<string name="credits_license_desc">Kaelsyris is based on the open-source Metrolist project by Mo Agamy and its contributors, and is licensed under GPL-3.0. Support Kaelsyris via DANA / GoPay: 087896140009.</string>'
 )
 
-print("Applied About-page-only Kaelsyris branding")
+
+# The FOSS APK does not use Gradle Build Scan. Avoid resolving the optional
+# Develocity plugin during CI; it is unrelated to application compilation.
+settings = root / "settings.gradle.kts"
+settings_source = settings.read_text()
+plugin_block = '''plugins {
+    id("com.gradle.develocity") version "4.6.2"
+}
+
+develocity {
+    buildScan {
+        termsOfUseUrl = "https://gradle.com/terms-of-service"
+        termsOfUseAgree = "yes"
+        val isFossBuild = gradle.startParameter.taskNames.any { it.contains("foss", ignoreCase = true) }
+        publishing.onlyIf { System.getenv("CI") != null && !isFossBuild }
+    }
+}
+'''
+if settings_source.count(plugin_block) != 1:
+    raise SystemExit(f"Expected exactly one Develocity block in {settings}: {settings_source.count(plugin_block)}")
+settings.write_text(settings_source.replace(plugin_block, "", 1))
+
+print("Applied About-page-only Kaelsyris branding and disabled optional Develocity Build Scan plugin")
