@@ -3,7 +3,7 @@ name: Build Kaelsyris APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, style/ios-inspired-shape-system]
   workflow_dispatch:
 
 jobs:
@@ -30,6 +30,10 @@ jobs:
           PROJECT_DIR=$(dirname "$GRADLEW")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           chmod +x "$GRADLEW"
+
+      - name: Apply Kaelsyris About-page branding only
+        run: |
+          python3 patches/about-only/apply.py "$PROJECT_DIR"
 
       - name: Restore metroproto submodule
         run: |
